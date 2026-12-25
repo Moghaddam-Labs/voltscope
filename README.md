@@ -41,6 +41,49 @@ Anthropic API key. Run the tests with `python -m pytest`.
 ## Layout
 
 <!-- bezel-diagram:start -->
+<!-- Written by Bezel Diagram. Change bezel-diagram.yml instead of this part, or your edits will be lost. -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagram-dark.svg">
+  <img src="docs/assets/diagram-light.svg" alt="Diagram of how VoltScope fits together. 9 parts of the repo in 4 groups: Review app, Reading and checking, Results and Tests. Outside the repo: Energy bills, Claude and Bill reviewer. The main path goes from Energy bills to Review page, then Bill service, then Bill reader, then Bill checks, then Bill database, then Insights, then Bill reviewer.">
+</picture>
+
+<details>
+<summary><strong>About this diagram</strong></summary>
+
+Reads UK business energy bills with AI, then checks the figures with fixed rules.
+
+**Repo:** [VoltScope](<https://github.com/Moghaddam-Labs/voltscope>)<br>
+**Built with:** Python, FastAPI, SQLite, Claude<br>
+**Made by:** Shaz Moghaddam<br>
+**Last checked by a person:** 25 December 2026
+
+**In words**
+
+9 parts of the repo in 4 groups: Review app, Reading and checking, Results and Tests. Outside the repo: Energy bills, Claude and Bill reviewer. The main path goes from Energy bills to Review page, then Bill service, then Bill reader, then Bill checks, then Bill database, then Insights, then Bill reviewer.
+
+- **Review app:** Review page (something to read), Bill service (code that runs)
+- **Reading and checking:** Command line (code that runs), Bill reader (code that runs), Bill checks (pass or fail check)
+- **Results:** Bill database (stored data), Insights (code that runs), Excel and CSV exports (code that runs)
+- **Tests:** CI checks (automation)
+
+**Every arrow, with its proof** (the main path is in bold)
+
+| From | What happens | To | Proof in the code |
+|---|---|---|---|
+| Energy bills | **are dropped in** | Review page | [<code>voltscope/api/static/index.html</code>](https://github.com/Moghaddam-Labs/voltscope/blob/HEAD/voltscope/api/static/index.html)<br><code>Drop bills here or click to choose</code> |
+| Review page | **uploads files** | Bill service | [<code>voltscope/api/static/index.html</code>](https://github.com/Moghaddam-Labs/voltscope/blob/HEAD/voltscope/api/static/index.html)<br><code>const recs = await api(url, { method: &#34;POST&#34;, body: form });</code> |
+| Bill service | **passes each bill on** | Bill reader | [<code>voltscope/api/service.py</code>](https://github.com/Moghaddam-Labs/voltscope/blob/HEAD/voltscope/api/service.py)<br><code>return extract&#95;document(get&#95;client(), settings, data=data, filename=filename)</code> |
+| Bill reader | **gives the figures** | Bill checks | [<code>voltscope/api/service.py</code>](https://github.com/Moghaddam-Labs/voltscope/blob/HEAD/voltscope/api/service.py)<br><code>bill=&#95;to&#95;bill(raw), findings=run&#95;checks(raw), error=None,</code> |
+| Bill checks | **findings are saved** | Bill database | [<code>voltscope/api/service.py</code>](https://github.com/Moghaddam-Labs/voltscope/blob/HEAD/voltscope/api/service.py)<br><code>self.&#95;store.record&#95;event(record.id, &#34;processed&#34;, f&#34;{len(record.findings)} findings&#34;)</code> |
+| Bill database | **gives all bills** | Insights | [<code>voltscope/api/service.py</code>](https://github.com/Moghaddam-Labs/voltscope/blob/HEAD/voltscope/api/service.py)<br><code>return compute&#95;intelligence(self.&#95;store.list(), multiplier=self.&#95;high&#95;rate&#95;multiplier)</code> |
+| Insights | **shows what to look at** | Bill reviewer | [<code>voltscope/api/static/index.html</code>](https://github.com/Moghaddam-Labs/voltscope/blob/HEAD/voltscope/api/static/index.html)<br><code>const d = await api(&#34;/api/intelligence&#34;);</code> |
+| Bill reader | asks to read it | Claude | [<code>voltscope/extractor.py</code>](https://github.com/Moghaddam-Labs/voltscope/blob/HEAD/voltscope/extractor.py)<br><code>msg = client.messages.create(</code> |
+| Command line | sends a folder | Bill reader | [<code>voltscope/cli.py</code>](https://github.com/Moghaddam-Labs/voltscope/blob/HEAD/voltscope/cli.py)<br><code>bill, err = extract&#95;one(client, settings, path)</code> |
+| Bill database | gives all bills | Excel and CSV exports | [<code>voltscope/api/app.py</code>](https://github.com/Moghaddam-Labs/voltscope/blob/HEAD/voltscope/api/app.py)<br><code>return &#95;xlsx&#95;response(records&#95;to&#95;xlsx&#95;bytes(service.list()), &#34;voltscope&#95;bills.xlsx&#34;)</code> |
+| Excel and CSV exports | gives downloads | Bill reviewer | [<code>voltscope/api/static/index.html</code>](https://github.com/Moghaddam-Labs/voltscope/blob/HEAD/voltscope/api/static/index.html)<br><code>download(&#34;/api/export.xlsx&#34;, &#34;voltscope&#95;bills.xlsx&#34;)</code> |
+| CI checks | tests | Bill checks | [<code>.github/workflows/ci.yml</code>](https://github.com/Moghaddam-Labs/voltscope/blob/HEAD/.github/workflows/ci.yml)<br><code>run: python -m pytest</code> |
+
+</details>
 <!-- bezel-diagram:end -->
 
 Drawn by [Bezel Diagram](https://github.com/ShazMoghaddam/bezel-diagram) from
