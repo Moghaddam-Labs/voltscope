@@ -12,6 +12,15 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - A diagram in the README showing how VoltScope fits together, with a line of code behind every arrow. Bezel Diagram draws it from `bezel-diagram.yml`, redraws it when that file changes, and leaves a comment on a pull request when it may be out of date.
 - CI can now be started by hand from the Actions tab. The diagram workflow also uses this to check the pictures it commits.
 
+### Fixed
+
+- VoltScope can read bills again. It sent Claude a `temperature` setting that the model no longer accepts and that newer versions of the `anthropic` library have removed, so bills failed.
+
+### Changed
+
+- The `anthropic` library stays below version 3, so its next big update can't break bill reading without warning.
+- New tests send a bill through the real `anthropic` library to a local stand-in for Anthropic, which refuses the same settings.
+
 ## [0.1.0] - 2026-11-04
 
 First tagged release of VoltScope, the bill-intelligence module of VoltEdge. It reads UK commercial energy bills and checks the figures.
