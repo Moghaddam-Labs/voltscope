@@ -186,7 +186,6 @@ def _complete(
             msg = client.messages.create(
                 model=settings.model,
                 max_tokens=_MAX_TOKENS,
-                temperature=0,
                 system=SYSTEM_PROMPT,
                 messages=[{"role": "user", "content": content}],
             )
