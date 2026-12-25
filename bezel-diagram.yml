@@ -1,0 +1,164 @@
+# How VoltScope fits together. Bezel Diagram draws the picture in the README from this file:
+# https://github.com/ShazMoghaddam/bezel-diagram
+# Each arrow has a quote from the code as proof. Change last-checked after checking them against the code.
+
+repo:
+  name: VoltScope
+  link: https://github.com/Moghaddam-Labs/voltscope
+  about: Reads UK business energy bills with AI, then checks the figures with fixed rules.
+  built-with: Python, FastAPI, SQLite, Claude
+  made-by: Shaz Moghaddam
+  last-checked: 2026-12-25
+
+direction: vertical
+
+# The order here sets the colours: blue, green, amber, then rose.
+groups:
+  app: Review app
+  reading: Reading and checking
+  results: Results
+  tests: Tests
+
+boxes:
+  bills:
+    name: Energy bills
+    kind: outside
+  claude:
+    name: Claude
+    kind: outside
+  reviewer:
+    name: Bill reviewer
+    kind: outside
+
+  web:
+    name: Review page
+    kind: page
+    group: app
+    path: voltscope/api/static/index.html
+  service:
+    name: Bill service
+    kind: code
+    group: app
+    path: voltscope/api/service.py
+
+  cli:
+    name: Command line
+    kind: code
+    group: reading
+    path: voltscope/cli.py
+  reader:
+    name: Bill reader
+    kind: code
+    group: reading
+    path: voltscope/extractor.py
+  rules:
+    name: Bill checks
+    kind: check
+    group: reading
+    path: voltscope/checks/
+
+  store:
+    name: Bill database
+    kind: data
+    group: results
+    path: voltscope/api/sqlite_store.py
+  insights:
+    name: Insights
+    kind: code
+    group: results
+    path: voltscope/intelligence/
+  exports:
+    name: Excel and CSV exports
+    kind: code
+    group: results
+    path: voltscope/api/exporters.py
+
+  ci:
+    name: CI checks
+    kind: automation
+    group: tests
+    path: .github/workflows/ci.yml
+
+arrows:
+  # The main path: from a bill to something worth acting on.
+  - from: bills
+    to: web
+    label: are dropped in
+    main: true
+    proof:
+      file: voltscope/api/static/index.html
+      text: Drop bills here or click to choose
+  - from: web
+    to: service
+    label: uploads files
+    main: true
+    proof:
+      file: voltscope/api/static/index.html
+      text: 'const recs = await api(url, { method: "POST", body: form });'
+  - from: service
+    to: reader
+    label: passes each bill on
+    main: true
+    proof:
+      file: voltscope/api/service.py
+      text: return extract_document(get_client(), settings, data=data, filename=filename)
+  - from: reader
+    to: rules
+    label: gives the figures
+    main: true
+    proof:
+      file: voltscope/api/service.py
+      text: bill=_to_bill(raw), findings=run_checks(raw), error=None,
+  - from: rules
+    to: store
+    label: findings are saved
+    main: true
+    proof:
+      file: voltscope/api/service.py
+      text: self._store.record_event(record.id, "processed", f"{len(record.findings)} findings")
+  - from: store
+    to: insights
+    label: gives all bills
+    main: true
+    proof:
+      file: voltscope/api/service.py
+      text: return compute_intelligence(self._store.list(), multiplier=self._high_rate_multiplier)
+  - from: insights
+    to: reviewer
+    label: shows what to look at
+    main: true
+    proof:
+      file: voltscope/api/static/index.html
+      text: const d = await api("/api/intelligence");
+
+  # Around it.
+  - from: reader
+    to: claude
+    label: asks to read it
+    proof:
+      file: voltscope/extractor.py
+      text: msg = client.messages.create(
+  - from: cli
+    to: reader
+    label: sends a folder
+    proof:
+      file: voltscope/cli.py
+      text: bill, err = extract_one(client, settings, path)
+  - from: store
+    to: exports
+    label: gives all bills
+    proof:
+      file: voltscope/api/app.py
+      text: return _xlsx_response(records_to_xlsx_bytes(service.list()), "voltscope_bills.xlsx")
+  - from: exports
+    to: reviewer
+    label: gives downloads
+    proof:
+      file: voltscope/api/static/index.html
+      text: download("/api/export.xlsx", "voltscope_bills.xlsx")
+  - from: ci
+    to: rules
+    label: tests
+    proof:
+      file: .github/workflows/ci.yml
+      text: "run: python -m pytest"
