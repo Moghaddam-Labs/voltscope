@@ -40,6 +40,12 @@ Anthropic API key. Run the tests with `python -m pytest`.
 
 ## Layout
 
+<!-- bezel-diagram:start -->
+<!-- bezel-diagram:end -->
+
+Drawn by [Bezel Diagram](https://github.com/ShazMoghaddam/bezel-diagram) from
+[`bezel-diagram.yml`](bezel-diagram.yml), with a line of code behind every arrow.
+
 ```
 voltscope/
   voltscope/
